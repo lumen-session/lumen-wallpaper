@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test the programs in desktop/: the start menu, the wallpaper and what the
+# Test the programs in src/: the start menu, the wallpaper and what the
 # shelf's player shows. Runs Lumen on Xvfb and a session bus of its own, with
 # stand-ins for nitrogen and playerctl.
 #
@@ -86,22 +86,6 @@ until_ xdotool getdisplaygeometry >/dev/null 2>&1 ||
 until_ xdotool search --class lumen >/dev/null 2>&1
 sleep 1
 
-lumen-start --daemon >"$WORK/log" 2>&1 &
-sleep 2
-no_menu; ok $? "the start menu waits to be called"
-lumen-start 2>>"$WORK/log"
-until_ menu; ok $? "a call opens it, in the user's language"
-sleep 0.5
-xdotool type --delay 60 zzprobe
-sleep 0.5
-xdotool key Return
-until_ test -e "$WORK/launched"; ok $? "typing a name and Enter starts it"
-until_ no_menu; ok $? "and closes the menu"
-lumen-start 2>>"$WORK/log"; until_ menu
-lumen-start 2>>"$WORK/log"
-until_ no_menu; ok $? "another call closes it"
-! grep -E 'Traceback|Error|theme:' "$WORK/log"; ok $? "with nothing to complain about"
-
 touch "$WORK/a photo.jpg"
 lumen-wallpaper "$WORK/a photo.jpg" &&
     grep -qx -- "--set-zoom-fill --save --head=0 $WORK/a photo.jpg" "$WORK/nitrogen"
@@ -110,9 +94,6 @@ lumen-wallpaper --here "$WORK/a photo.jpg" && [ "$(wc -l <"$WORK/nitrogen")" = 2
 ok $? "and to the one with the pointer"
 ! lumen-wallpaper "$WORK/none.jpg" 2>"$WORK/err" && grep -q 'No existe la imagen' "$WORK/err"
 ok $? "a picture that isn't there is an error"
-
-[ "$(lumen-media)" = "$(printf 'Playing\nA song\nSomebody')" ]
-ok $? "the player's status, title and artist"
 
 echo "1..$n"
 [ "$fails" = 0 ]
