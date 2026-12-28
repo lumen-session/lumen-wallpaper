@@ -39,3 +39,7 @@ msgstr "No existe la imagen %s"
 #, python-format
 msgid "Could not show the image: %s"
 msgstr "No se pudo poner la imagen: %s"
+
+#: src/lumen-wallpaper.py.in
+msgid "No monitors were found."
+msgstr "No se encontraron monitores."
